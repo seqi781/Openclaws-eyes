@@ -22,7 +22,9 @@
 git clone https://github.com/seqi781/Openclaws-eyes.git
 cd Openclaws-eyes
 
-# 2. 安装 Python 依赖（视线追踪 + OCR 后端）
+# 2. 创建 Python 3.11 虚拟环境并安装依赖
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 
 # 3. 安装 Node 依赖（OpenClaw 插件端）
@@ -34,6 +36,8 @@ python src/bridge/gaze_server.py --debug
 # 5. 在 OpenClaw 中加载插件
 # 将本目录路径添加到 OpenClaw 插件配置
 ```
+
+首次在 macOS 上运行时，请先给启动该命令的宿主进程摄像头权限；如果是从终端启动，就给终端授予摄像头访问权限。
 
 ## 架构
 

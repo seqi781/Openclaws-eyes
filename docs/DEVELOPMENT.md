@@ -2,7 +2,7 @@
 
 ## 环境要求
 
-- Python 3.10+
+- Python 3.11
 - Node.js 20+
 - 摄像头（USB 或内置）
 - macOS 12+ / Ubuntu 22.04+（Windows 暂不支持）
@@ -14,7 +14,7 @@
 
 ```bash
 # 创建虚拟环境
-python -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 
 # 安装依赖
@@ -46,6 +46,10 @@ python src/bridge/gaze_server.py --port 7821 --debug --ocr-fps 2
 # 终端 2：在 OpenClaw 中加载插件（开发模式）
 # 参考 OpenClaw 文档配置本地插件路径
 ```
+
+macOS 注意：
+- 首次启动时需要给宿主进程摄像头权限
+- 如果你从终端启动服务，请在“系统设置 -> 隐私与安全性 -> 摄像头”里允许该终端访问摄像头
 
 ## 目录结构
 
@@ -86,6 +90,9 @@ Openclaws-eyes/
 ```bash
 # Python 单元测试
 python -m unittest discover -s tests -v
+
+# 插件注册冒烟测试
+npm test
 
 # 单独测试 OCR
 python -c "
