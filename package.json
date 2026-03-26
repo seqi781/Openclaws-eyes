@@ -1,0 +1,25 @@
+{
+  "name": "@openclaw/eyes",
+  "version": "0.1.0",
+  "description": "Openclaws Eyes — 视线感知插件，通过摄像头和PaddleOCR为Agent提供屏幕内容上下文",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/ws": "^8.5.10",
+    "@types/node": "^20.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
