@@ -56,7 +56,10 @@ class GazeWSServer:
         self._loop = asyncio.get_running_loop()
         self._state = "running"
         self._started_at = time.time()
-        self._tracker.start(on_gaze=self._enqueue_gaze)
+        self._tracker.start_with_error_handler(
+            on_gaze=self._enqueue_gaze,
+            on_error=self._handle_tracker_error,
+        )
 
         try:
             async with serve(self._handle_client, self.host, self.port):
@@ -83,6 +86,15 @@ class GazeWSServer:
             except asyncio.QueueEmpty:
                 pass
             self._queue.put_nowait(gaze)
+
+    def _handle_tracker_error(self, exc: Exception) -> None:
+        self._latest_error = str(exc)
+        self._state = "error"
+        if self._loop is None:
+            return
+        self._loop.call_soon_threadsafe(
+            lambda: asyncio.create_task(self._broadcast_status("error", str(exc)))
+        )
 
     async def _pipeline_loop(self) -> None:
         """Capture screen snippets, run OCR, and publish structured frames."""

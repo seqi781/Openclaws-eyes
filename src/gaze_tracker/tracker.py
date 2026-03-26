@@ -55,12 +55,20 @@ class GazeTracker:
 
     def start(self, on_gaze: Callable[[GazePoint], None] | None = None) -> None:
         """启动视线追踪后台线程。"""
+        self.start_with_error_handler(on_gaze=on_gaze, on_error=None)
+
+    def start_with_error_handler(
+        self,
+        on_gaze: Callable[[GazePoint], None] | None = None,
+        on_error: Callable[[Exception], None] | None = None,
+    ) -> None:
+        """启动视线追踪后台线程，并在后台异常时回调。"""
         if self._running:
             return
         self._running = True
         self._thread = threading.Thread(
-            target=self._run_loop,
-            args=(on_gaze,),
+            target=self._run_loop_guard,
+            args=(on_gaze, on_error),
             daemon=True,
         )
         self._thread.start()
@@ -76,6 +84,20 @@ class GazeTracker:
         """返回最新的视线坐标，无结果时返回 None。"""
         return self._latest_gaze
 
+    def _run_loop_guard(
+        self,
+        on_gaze: Callable[[GazePoint], None] | None,
+        on_error: Callable[[Exception], None] | None,
+    ) -> None:
+        try:
+            self._run_loop(on_gaze)
+        except Exception as exc:
+            self._running = False
+            if on_error is not None:
+                on_error(exc)
+            else:
+                raise
+
     def _run_loop(self, on_gaze: Callable[[GazePoint], None] | None) -> None:
         """后台采集循环（在独立线程中运行）。"""
         try:
@@ -84,6 +106,11 @@ class GazeTracker:
             raise RuntimeError(
                 "缺少 mediapipe 依赖，无法启动视线追踪，请先运行: pip install -r requirements.txt"
             ) from exc
+        if not hasattr(mp, "solutions"):
+            version = getattr(mp, "__version__", "unknown")
+            raise RuntimeError(
+                f"当前 mediapipe 版本 {version} 不兼容 FaceMesh solutions API，请安装 requirements.txt 中指定的兼容版本。"
+            )
 
         mp_face_mesh = mp.solutions.face_mesh
         cap = cv2.VideoCapture(self.camera_index)

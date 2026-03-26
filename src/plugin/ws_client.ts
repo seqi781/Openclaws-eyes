@@ -102,7 +102,7 @@ export class GazeWSClient {
     this.sendCommand("resume");
   }
 
-  private sendCommand(cmd: string, payload?: Record<string, unknown>): void {
+  private sendCommand(cmd: string, payload?: object): void {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
       return;
     }
